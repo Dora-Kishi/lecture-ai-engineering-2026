@@ -66,17 +66,51 @@
 Duration: 1040.53 ms    Billed Duration: 1041 ms        Memory Size: 128 MB    Max Memory Used: 92 MB
 ```
 
-- 気づき・疑問：中身で何を行っているのかはよく理解できていないが、ここまで完全
+- 気づき・疑問：中身で何を行っているのかはよく理解できていないが、ここまでAIを用いて実装できることに驚いた。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
+- どこまで進んだか：基礎
+- やったこと：problem.mdに従って、演習のSTEP 5までを実行した。
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+【動作】時刻は記載がないように思われる。モデルはus.amazon.nova-lite-v1:0を使用した。入力トークンが165、出力トークンが29。実行時間は5.6秒
+【公開範囲】ログインしないと、401エラー(認証情報不足)が出る。
+【構成】
+* 画面の配信
+  * aws_cloudfront_distribution.website
+  * aws_cloudfront_origin_access_control.website
+* 画面ファイルの保存
+  * aws_s3_bucket.website
+  * aws_s3_bucket_cors_configuration.website
+  * aws_s3_bucket_policy.website
+  * aws_s3_bucket_public_access_block.website
+  * aws_s3_object.config_js
+  * aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+  * aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+  * aws_s3_object.index_html
+* 利用者の認証
+  * aws_cognito_user.allowed[0]
+  * aws_cognito_user_pool.chatbot
+  * aws_cognito_user_pool_client.chatbot
+* API の入口
+  * aws_api_gateway_rest_api.chatbot
+  * aws_api_gateway_stage.prod
+* アプリの処理
+  * aws_lambda_function.chat
+  * aws_lambda_permission.api_gateway
+* 回答の生成
+  * aws_iam_role.chat_lambda
+  * aws_iam_role_policy.chat_lambda_bedrock
+  * aws_iam_role_policy_attachment.chat_lambda_basic
+【月額試算】
+* 利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回
+* 入力165トークン、出力29トークン
+* 入力1Mトークンあたり$0.30、出力1Mトークンあたり$2.50
+* 質問数 ×（入力トークン数 × 入力単価 ＋ 出力トークン数 × 出力単価）= 20000 x (165 x 0.30/1M + 29 x 2.50/1M)= $2.44
+- AI ツールを使った箇所と、自分で確かめた範囲：今回は特に使用せず、problem.mdを参考に、自身の力で行った。
+- 気づき・疑問：特になし。
 
 ### 実装 の記録
 
